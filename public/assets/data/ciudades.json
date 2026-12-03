@@ -27,7 +27,8 @@
     {
         "id":  5,
         "nombre":  "Caldera",
-        "slug":  "caldera"
+        "slug":  "caldera",
+        "region":  "Región de Atacama"
     },
     {
         "id":  6,

@@ -120,3 +120,48 @@ test('home, commune pages and existing legacy redirects retain their behavior', 
   assert.equal((await request('/escorts-santiago')).status, 301);
   assert.equal((await request('/home')).status, 301);
 });
+
+// Catalog-wide regression: fixtures exercise active communes, an active city and empty locations.
+test('geographic SSR covers every catalog route with isolated profiles and coherent SEO', async () => {
+  const cities = JSON.parse(await (await import('node:fs/promises')).readFile('public/assets/data/ciudades.json', 'utf8'));
+  const communes = JSON.parse(await (await import('node:fs/promises')).readFile('public/assets/data/comunas.json', 'utf8'));
+  const locations = [...new Map([...cities, ...communes].map(item => [item.slug, item])).values()];
+  locations.push({ slug: 'manquehue', nombre: 'Manquehue, Las Condes' });
+  const descriptions = new Set();
+  for (const location of locations) {
+    const path = `/escort-${location.slug}`;
+    const response = await request(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const main = html.match(/<main[^>]*class="home-shell"[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.ok(main, path);
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, path);
+    assert.ok(html.includes(`Escorts en ${location.nombre}`), path);
+    assert.deepEqual([...html.matchAll(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/g)].map(m => m[1]), [`https://paramours.cl${path}`]);
+    const expected = location.slug === 'santiago' ? ['/profile/10/ana', '/profile/11/bea'] : location.slug === 'providencia' ? ['/profile/10/ana'] : location.slug === 'las-condes' ? ['/profile/11/bea'] : location.slug === 'calama' ? ['/profile/12/cata'] : [];
+    assert.deepEqual([...main.matchAll(/class="profile-card"[^>]*href="([^"]+)"/g)].map(m => m[1]), expected, path);
+    assert.ok(html.includes(`name="robots" content="${expected.length ? 'index' : 'noindex'}, follow`), path);
+    const description = html.match(/name="description" content="([^"]*)"/)?.[1];
+    assert.ok(description?.includes(location.nombre), path);
+    assert.ok(html.includes(`property="og:description" content="${description}"`), path);
+    assert.ok(html.includes(`property="og:url" content="https://paramours.cl${path}"`), path);
+    assert.ok(html.includes(`<title>Escorts en ${location.nombre}`), path);
+    assert.ok(!descriptions.has(description), `Duplicate description: ${path}`);
+    descriptions.add(description);
+    const schema = JSON.parse(html.match(/<script[^>]*id="location-schema"[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '{}');
+    const collection = schema['@graph'].find(item => item['@type'] === 'CollectionPage');
+    assert.equal(collection.description, description);
+    assert.equal(collection.numberOfItems, expected.length);
+    assert.deepEqual(collection.mainEntity.itemListElement.map(item => item.url), expected.map(url => `https://paramours.cl${url}`));
+    assert.doesNotMatch(main, /esta comuna de Santiago|fotograf?as reales|perfiles verificados/i);
+    assert.doesNotMatch(html, /<app-terminos-condiciones|<app-politica-privacidad/);
+    assert.match(html, /href="\/terminos-y-condiciones"/);
+    assert.match(html, /href="\/politica-de-privacidad"/);
+    if (location.slug === 'caldera') {
+      assert.ok(main.includes('Regi\u00f3n de Atacama'));
+      assert.doesNotMatch(description, /Santiago/);
+    }
+  }
+  assert.ok(locations.some(item => item.slug === 'santiago-centro'));
+  assert.ok(locations.some(item => item.slug === 'lo-prado'));
+});

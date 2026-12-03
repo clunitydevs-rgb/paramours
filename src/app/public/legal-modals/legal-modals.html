@@ -1,26 +1,34 @@
 <div class="modal fade" id="idModalTerminosCondiciones" tabindex="-1" role="dialog"
-    aria-labelledby="idModalTerminosCondiciones" aria-hidden="true">
+    aria-labelledby="idModalTerminosCondiciones" aria-hidden="true"
+    (show.bs.modal)="rememberOpener($event)" (hide.bs.modal)="releaseFocus($event)"
+    (hidden.bs.modal)="restoreFocus($event)">
     <div class="modal-dialog modal-fullscreen modal-dialog-scrollable legal-modal">
         <div class="modal-content">
             <button class="close-btn" data-bs-dismiss="modal" aria-label="Cerrar términos y condiciones">
                 <i class="bi bi-x-lg"></i>
             </button>
             <div class="modal-body p-0">
-                <app-terminos-condiciones [embedded]="true"></app-terminos-condiciones>
+                @if (geographicPage()) {
+                  @defer (on idle) { <app-terminos-condiciones [embedded]="true"></app-terminos-condiciones> } @placeholder { <a href="/terminos-y-condiciones">Términos y condiciones</a> }
+                } @else { <app-terminos-condiciones [embedded]="true"></app-terminos-condiciones> }
             </div>
         </div>
     </div>
 </div>
 
 <div class="modal fade" id="idModalPoliticaPrivacidad" tabindex="-1" role="dialog"
-    aria-labelledby="idModalPoliticaPrivacidad" aria-hidden="true">
+    aria-labelledby="idModalPoliticaPrivacidad" aria-hidden="true"
+    (show.bs.modal)="rememberOpener($event)" (hide.bs.modal)="releaseFocus($event)"
+    (hidden.bs.modal)="restoreFocus($event)">
     <div class="modal-dialog modal-fullscreen modal-dialog-scrollable legal-modal">
         <div class="modal-content">
             <button class="close-btn" data-bs-dismiss="modal" aria-label="Cerrar política de privacidad">
                 <i class="bi bi-x-lg"></i>
             </button>
             <div class="modal-body p-0">
-                <app-politica-privacidad [embedded]="true"></app-politica-privacidad>
+                @if (geographicPage()) {
+                  @defer (on idle) { <app-politica-privacidad [embedded]="true"></app-politica-privacidad> } @placeholder { <a href="/politica-de-privacidad">Política de privacidad</a> }
+                } @else { <app-politica-privacidad [embedded]="true"></app-politica-privacidad> }
             </div>
         </div>
     </div>

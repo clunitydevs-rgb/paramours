@@ -152,7 +152,7 @@ describe('Global SEO route policy', () => {
 
     expect(schemas().length).toBe(1);
     expect(schema['@context']).toBe('https://schema.org');
-    expect(title.getTitle()).toBe('Escorts en Providencia, Santiago | Paramours');
+    expect(title.getTitle()).toBe('Escorts en Providencia | Paramours');
     expect(description).toBe('Explora escorts en Providencia en Paramours. Revisa perfiles de acompañantes adultas independientes, información publicada y medios de contacto.');
     expect(meta.getTag("name='robots'")?.content).toBe('index, follow, max-image-preview:large');
     expect(meta.getTag("property='og:title'")?.content).toBe(title.getTitle());

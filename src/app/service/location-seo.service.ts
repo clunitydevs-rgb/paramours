@@ -8,6 +8,8 @@ export interface LocationSeoData {
   slug: string;
   description: string;
   profileCount: number;
+  locationContext?: string;
+  profiles?: Array<{ name: string; url: string }>;
   faqs: Array<{ question: string; answer: string }>;
   locationType?: 'city' | 'commune' | 'metro';
 }
@@ -26,11 +28,7 @@ export class LocationSeoService {
 
   setLocationSeo(data: LocationSeoData): void {
     this.seoService.clearRouteSeo();
-    const title = data.locationType === 'commune'
-      ? `Escorts en ${data.locationName}, Santiago | Paramours`
-      : data.slug === 'santiago'
-        ? 'Escorts en Santiago | Acompañantes VIP y masajes | Paramours'
-        : `Escorts en ${data.locationName} | Perfiles verificados | Paramours`;
+    const title = `Escorts en ${data.locationName}${data.locationContext ? `, ${data.locationContext}` : ''} | Paramours`;
     const url = `${this.siteUrl}/escort-${data.slug}`;
     const canIndex = data.profileCount > 0;
 
@@ -75,7 +73,8 @@ export class LocationSeoService {
           name: title,
           description: data.description,
           url,
-          about: { '@type': 'Place', name: data.locationName },
+          about: { '@type': 'Place', name: data.locationName, ...(data.locationContext ? { description: data.locationContext } : {}) },
+          mainEntity: { '@type': 'ItemList', numberOfItems: data.profileCount, itemListElement: (data.profiles ?? []).map((profile, index) => ({ '@type': 'ListItem', position: index + 1, name: profile.name, url: `${this.siteUrl}${profile.url}` })) },
           numberOfItems: data.profileCount,
           isPartOf: { '@type': 'WebSite', name: 'Paramours', url: this.siteUrl }
         },

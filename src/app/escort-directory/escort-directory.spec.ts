@@ -20,7 +20,7 @@ describe('EscortDirectory location filtering', () => {
         getClients: () => of({ oClient: clients }),
         getCiudades: () => of([
           { id: 0, nombre: 'Santiago', slug: 'santiago' },
-          { id: 5, nombre: 'Caldera', slug: 'caldera' }
+          { id: 5, nombre: 'Caldera', slug: 'caldera', region: 'Atacama' }
         ]),
         getComunas: () => of([
           { id: '0', id_ciudad: '0', nombre: 'Las Condes', slug: 'las-condes' },
@@ -49,6 +49,14 @@ describe('EscortDirectory location filtering', () => {
   it('keeps Caldera profiles in Caldera regardless of their stale commune', () => {
     const { component } = createDirectory('caldera');
     expect(component.profiles.map(profile => profile.iD_USUARIO)).toEqual([60]);
+    expect(component.directoryIntro).toContain('Atacama');
+    expect(component.directoryIntro).not.toContain('Santiago');
+  });
+
+  it('excludes inactive profiles from content and indexability counts', () => {
+    const { component, seo } = createDirectory('caldera', [{ ...profiles[0], estado: 'P' } as any]);
+    expect(component.profiles).toEqual([]);
+    expect(seo.setLocationSeo).toHaveBeenCalledWith(jasmine.objectContaining({ profileCount: 0 }));
   });
 
   it('requires both the parent city and commune for Manquehue', () => {
